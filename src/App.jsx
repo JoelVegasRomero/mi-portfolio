@@ -11,10 +11,12 @@ import { LibraryAndSocial } from './components/LibraryAndSocial';
 import ContactSection from './components/ContactSection';
 import { AdminPanel, AdminLogin } from './components/AdminPanel';
 import { ContentProvider } from './context/ContentContext';
-
+import { ExperienceSection } from './components/ExperienceSection'; // Asegúrate de importar esto
+import FloatingNav from './components/FloatingNav';
 const SECTIONS = [
   { id: 'Home', label: 'Home' },
   { id: 'Sobre Mi', label: 'Sobre Mí' },
+  { id: 'Experiencia', label: 'Experiencia' }, // <--- AÑADIDO
   { id: 'Proyectos', label: 'Proyectos' },
   { id: 'Herramientas', label: 'Stack' },
   { id: 'Biblioteca', label: 'Biblioteca' },
@@ -199,6 +201,7 @@ function NavBar({ activeSection, onSelect, darkMode, onToggleDark }) {
 }
 
 function AppInner() {
+  // 1. ESTADOS: Declarados primero
   const [activeSection, setActiveSection] = useState('Home');
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -208,10 +211,9 @@ function AppInner() {
     }
     return true;
   });
-  const [adminState, setAdminState] = useState('closed'); // 'closed' | 'login' | 'open'
-  const [keyBuffer, setKeyBuffer] = useState('');
+  const [adminState, setAdminState] = useState('closed');
 
-  // Dark mode
+  // 2. EFECTOS Y LOGICA
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
@@ -223,21 +225,68 @@ function AppInner() {
     }
   }, [darkMode]);
 
-  // Keyboard shortcut: Ctrl + Shift + A
-  const handleKeyDown = useCallback(
-    (e) => {
-      if (e.ctrlKey && e.shiftKey && e.key === 'A') {
-        e.preventDefault();
-        setAdminState((s) => (s === 'closed' ? 'login' : 'closed'));
-      }
-      // Escape closes admin
-      if (e.key === 'Escape' && adminState !== 'closed') {
-        setAdminState('closed');
-      }
-    },
-    [adminState]
-  );
+  const handleKeyDown = useCallback((e) => {
+    if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+      e.preventDefault();
+      setAdminState((s) => (s === 'closed' ? 'login' : 'closed'));
+    }
+    if (e.key === 'Escape' && adminState !== 'closed') {
+      setAdminState('closed');
+    }
+  }, [adminState]);
 
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
+
+  // 3. RENDERIZADO
+  return (
+    <SmoothScroll>
+      <div className="min-h-screen transition-colors duration-500" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+        
+     
+        <main id="main-content">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSection}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.4, ease: [0.19, 1, 0.22, 1] }}
+            >
+              {activeSection === 'Home' && <HomeSection />}
+              {activeSection === 'Sobre Mi' && <AboutMe />}
+              {activeSection === 'Experiencia' && <ExperienceSection />}
+              {activeSection === 'Proyectos' && <ProjectSection />}
+              {activeSection === 'Herramientas' && <Tools />}
+              {activeSection === 'Biblioteca' && <LibraryAndSocial />}
+              {activeSection === 'Contacto' && <ContactSection />}
+            </motion.div>
+          </AnimatePresence>
+          <FloatingNav
+            activeSection={activeSection}
+            onSelect={setActiveSection}
+            darkMode={darkMode}
+            onToggleDark={() => setDarkMode((d) => !d)}
+          />
+
+        </main>
+
+        {/* Signature + Admin Panel (sin cambios) */}
+        <div className="fixed right-6 top-1/2 -translate-y-1/2 hidden lg:block pointer-events-none select-none">
+           <p className="font-mono text-xs rotate-90 origin-right whitespace-nowrap" style={{ color: 'var(--text-muted)', letterSpacing: '0.4em', fontSize: '0.6rem' }}>
+            ENGINEERED BY JOEL // 2026
+           </p>
+        </div>
+
+        <AnimatePresence>
+          {adminState === 'login' && <AdminLogin onSuccess={() => setAdminState('open')} onClose={() => setAdminState('closed')} />}
+          {adminState === 'open' && <AdminPanel onClose={() => setAdminState('closed')} />}
+        </AnimatePresence>
+      </div>
+    </SmoothScroll>
+  );
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -309,6 +358,9 @@ function AppInner() {
     </SmoothScroll>
   );
 }
+
+  
+
 
 export default function App() {
   return (

@@ -224,6 +224,7 @@ export function HomeSection() {
                 [{link.name}]
               </a>
             ))}
+            
           </div>
         </motion.div>
 

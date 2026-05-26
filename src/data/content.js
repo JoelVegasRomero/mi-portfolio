@@ -60,7 +60,23 @@ export const PROJECTS = [
     featured: true,
   },
 ];
-
+// src/data/content.js
+export const experienceData = [
+  {
+    id: 1,
+    role: "Data Engineer",
+    company: "ITeC",
+    period: "2025-PRESENT",
+    description: "Diseño y ejecución de procesos ETL complejos y desarrollo de Agentes de Copilot. [cite: 33, 35, 37]"
+  },
+  {
+    id: 2,
+    role: "Becario de Desarrollo de Software",
+    company: "GPA Innova",
+    period: "2024-2025",
+    description: "Automatización de análisis de datos y desarrollo de módulos en Python. [cite: 40, 42, 43]"
+  }
+];
 export const BOOKS = [
   { id: "b1", title: "Clean Code", author: "Robert C. Martin", type: "Architecture", rating: 5 },
   { id: "b2", title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", type: "Data", rating: 5 },
